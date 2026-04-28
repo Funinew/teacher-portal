@@ -14,7 +14,113 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      marks: {
+        Row: {
+          id: string
+          marks_obtained: number
+          student_id: string
+          subject: string
+          teacher_id: string
+          total_marks: number
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          marks_obtained?: number
+          student_id: string
+          subject: string
+          teacher_id: string
+          total_marks?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          marks_obtained?: number
+          student_id?: string
+          subject?: string
+          teacher_id?: string
+          total_marks?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marks_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+          teacher_id: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id: string
+          teacher_id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          teacher_id?: string
+        }
+        Relationships: []
+      }
+      students: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          roll_no: string
+          teacher_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          roll_no: string
+          teacher_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          roll_no?: string
+          teacher_id?: string
+        }
+        Relationships: []
+      }
+      topics: {
+        Row: {
+          created_at: string
+          id: string
+          subject: string
+          teacher_id: string
+          topic: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          subject: string
+          teacher_id: string
+          topic: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          subject?: string
+          teacher_id?: string
+          topic?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

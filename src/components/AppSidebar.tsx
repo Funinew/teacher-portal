@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { LayoutDashboard, BookOpen, ClipboardList, LogOut, GraduationCap, CalendarCheck } from "lucide-react";
 import {

@@ -218,7 +218,7 @@ function AttendancePage() {
                       <Cell key={entry.name} fill={STATUS_COLORS[entry.name.toLowerCase() as Status]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--card-foreground)", boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>
@@ -230,7 +230,7 @@ function AttendancePage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} domain={[0, 100]} />
-                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--card-foreground)", boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }} />
                   <Bar dataKey="Percent" fill="hsl(217 91% 55%)" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

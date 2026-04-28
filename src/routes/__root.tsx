@@ -31,14 +31,18 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Teacher Portal" },
+      { name: "description", content: "Teacher Hub Pro is a web application for educators to manage syllabi, student marks, and attendance." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Teacher Portal" },
+      { property: "og:description", content: "Teacher Hub Pro is a web application for educators to manage syllabi, student marks, and attendance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Teacher Portal" },
+      { name: "twitter:description", content: "Teacher Hub Pro is a web application for educators to manage syllabi, student marks, and attendance." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/BfyGdCGV58d2AcchXvoNQU8VLtF2/social-images/social-1777397577800-cf6a82d4-e253-4e35-84a9-d26678853372.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/BfyGdCGV58d2AcchXvoNQU8VLtF2/social-images/social-1777397577800-cf6a82d4-e253-4e35-84a9-d26678853372.webp" },
     ],
     links: [
       {

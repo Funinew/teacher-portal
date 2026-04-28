@@ -354,6 +354,55 @@ function SessionalPage() {
           </div>
         </Card>
       )}
+
+      {students.length > 0 && subjects.length > 0 && (
+        <Card className="p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-primary" />
+              <h3 className="text-base font-semibold text-foreground">Student performance</h3>
+            </div>
+            <select
+              value={activeStudentId}
+              onChange={(e) => setChartStudent(e.target.value)}
+              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+            >
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>{s.roll_no} — {s.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="h-72">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Marks by subject</p>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="subject" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                  <Legend />
+                  <Bar dataKey="Obtained" fill="hsl(217 91% 55%)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Total" fill="hsl(217 91% 85%)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="h-72">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Score distribution (%)</p>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={chartData} dataKey="Percent" nameKey="subject" outerRadius={90} label={(e: { subject: string; Percent: number }) => `${e.subject}: ${e.Percent}%`}>
+                    {chartData.map((_, i) => (
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

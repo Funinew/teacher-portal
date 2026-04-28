@@ -380,7 +380,7 @@ function SessionalPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="subject" stroke="hsl(var(--muted-foreground))" fontSize={12} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--card-foreground)", boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }} />
                   <Legend />
                   <Bar dataKey="Obtained" fill="hsl(217 91% 55%)" radius={[6, 6, 0, 0]} />
                   <Bar dataKey="Total" fill="hsl(217 91% 85%)" radius={[6, 6, 0, 0]} />
@@ -396,7 +396,7 @@ function SessionalPage() {
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                  <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, color: "var(--card-foreground)", boxShadow: "0 4px 12px rgba(0,0,0,0.15)" }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>

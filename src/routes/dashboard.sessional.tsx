@@ -14,17 +14,13 @@ export const Route = createFileRoute("/dashboard/sessional")({
   component: SessionalPage,
 });
 
-type Student = { id: string; roll_no: string; name: string };
-type SubjectMeta = { subject: string; total: number };
-type MarkRow = { student_id: string; subject: string; marks_obtained: number; total_marks: number };
-
 function SessionalPage() {
   const { user } = useAuth();
-  const [students, setStudents] = useState<Student[]>([]);
-  const [subjects, setSubjects] = useState<SubjectMeta[]>([]);
-  const [marks, setMarks] = useState<Record<string, { obtained: number; total: number }>>({});
+  const [students, setStudents] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [marks, setMarks] = useState({});
   // dirty[studentId-subject] = true
-  const [dirty, setDirty] = useState<Record<string, boolean>>({});
+  const [dirty, setDirty] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -34,7 +30,7 @@ function SessionalPage() {
   const [newSubject, setNewSubject] = useState("");
   const [newTotal, setNewTotal] = useState(100);
 
-  const cellKey = (sid: string, subj: string) => `${sid}::${subj}`;
+  const cellKey = (sid, subj) => `${sid}::${subj}`;
 
   const load = async () => {
     setLoading(true);
@@ -48,12 +44,12 @@ function SessionalPage() {
     setStudents(studs ?? []);
 
     // Subjects come from syllabus topics + any subject already in marks
-    const subjMap = new Map<string, number>();
+    const subjMap = new Map();
     (tops ?? []).forEach((t) => subjMap.set(t.subject, 100));
     (mks ?? []).forEach((m) => subjMap.set(m.subject, Number(m.total_marks)));
     setSubjects(Array.from(subjMap.entries()).map(([subject, total]) => ({ subject, total })));
 
-    const map: Record<string, { obtained: number; total: number }> = {};
+    const map = {};
     (mks ?? []).forEach((m) => {
       map[cellKey(m.student_id, m.subject)] = {
         obtained: Number(m.marks_obtained),
@@ -69,7 +65,7 @@ function SessionalPage() {
     if (user) load();
   }, [user]);
 
-  const addStudent = async (e: React.FormEvent) => {
+  const addStudent = async (e) => {
     e.preventDefault();
     if (!user || !rollNo.trim() || !studentName.trim()) {
       toast.error("Roll no. and name are required");
@@ -89,7 +85,7 @@ function SessionalPage() {
     }
   };
 
-  const removeStudent = async (id: string) => {
+  const removeStudent = async (id) => {
     const { error } = await supabase.from("students").delete().eq("id", id);
     if (error) toast.error(error.message);
     else {
@@ -98,7 +94,7 @@ function SessionalPage() {
     }
   };
 
-  const addSubject = (e: React.FormEvent) => {
+  const addSubject = (e) => {
     e.preventDefault();
     const s = newSubject.trim();
     if (!s) return;
@@ -111,11 +107,11 @@ function SessionalPage() {
     setNewTotal(100);
   };
 
-  const removeSubject = (subj: string) => {
+  const removeSubject = (subj) => {
     setSubjects((prev) => prev.filter((x) => x.subject !== subj));
   };
 
-  const updateMark = (sid: string, subj: string, value: string, total: number) => {
+  const updateMark = (sid, subj, value, total) => {
     const num = value === "" ? 0 : Number(value);
     if (Number.isNaN(num) || num < 0) return;
     setMarks((prev) => ({
@@ -127,7 +123,7 @@ function SessionalPage() {
 
   const saveAll = async () => {
     if (!user) return;
-    const rows: MarkRow[] = [];
+    const rows = [];
     Object.keys(dirty).forEach((key) => {
       const [student_id, subject] = key.split("::");
       const cell = marks[key];
@@ -160,7 +156,7 @@ function SessionalPage() {
 
   const dirtyCount = useMemo(() => Object.keys(dirty).length, [dirty]);
 
-  const [chartStudent, setChartStudent] = useState<string>("");
+  const [chartStudent, setChartStudent] = useState("");
 
   const exportCsv = () => {
     if (students.length === 0 || subjects.length === 0) {
@@ -391,7 +387,7 @@ function SessionalPage() {
               <p className="mb-2 text-xs font-medium text-muted-foreground">Score distribution (%)</p>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={chartData} dataKey="Percent" nameKey="subject" outerRadius={90} label={(e: { subject: string; Percent: number }) => `${e.subject}: ${e.Percent}%`}>
+                  <Pie data={chartData} dataKey="Percent" nameKey="subject" outerRadius={90} label={(e) => `${e.subject}: ${e.Percent}%`}>
                     {chartData.map((_, i) => (
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}

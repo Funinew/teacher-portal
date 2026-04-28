@@ -13,11 +13,9 @@ export const Route = createFileRoute("/dashboard/syllabus")({
   component: SyllabusPage,
 });
 
-type Topic = { id: string; subject: string; topic: string };
-
 function SyllabusPage() {
   const { user } = useAuth();
-  const [topics, setTopics] = useState<Topic[]>([]);
+  const [topics, setTopics] = useState([]);
   const [loading, setLoading] = useState(true);
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -39,7 +37,7 @@ function SyllabusPage() {
     if (user) load();
   }, [user]);
 
-  const addTopic = async (e: React.FormEvent) => {
+  const addTopic = async (e) => {
     e.preventDefault();
     if (!user) return;
     if (!subject.trim() || !topic.trim()) {
@@ -61,7 +59,7 @@ function SyllabusPage() {
     }
   };
 
-  const deleteTopic = async (id: string) => {
+  const deleteTopic = async (id) => {
     const { error } = await supabase.from("topics").delete().eq("id", id);
     if (error) toast.error(error.message);
     else {
@@ -70,7 +68,7 @@ function SyllabusPage() {
     }
   };
 
-  const grouped = topics.reduce<Record<string, Topic[]>>((acc, t) => {
+  const grouped = topics.reduce((acc, t) => {
     (acc[t.subject] ||= []).push(t);
     return acc;
   }, {});

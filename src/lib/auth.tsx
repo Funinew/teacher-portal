@@ -1,43 +1,32 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Session, User } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-interface AuthContextValue {
-  session: Session | null;
-  user: User | null;
-  teacherId: string | null;
-  loading: boolean;
-  signIn: (teacherId: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (teacherId: string, password: string, fullName: string) => Promise<{ error: string | null }>;
-  signOut: () => Promise<void>;
-}
+const AuthContext = createContext(undefined);
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const fakeEmail = (teacherId) => `${teacherId.toLowerCase().trim()}@teacher.portal`;
 
-const fakeEmail = (teacherId: string) => `${teacherId.toLowerCase().trim()}@teacher.portal`;
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [teacherId, setTeacherId] = useState<string | null>(null);
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(null);
+  const [user, setUser] = useState(null);
+  const [teacherId, setTeacherId] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, sess) => {
       setSession(sess);
       setUser(sess?.user ?? null);
-      setTeacherId((sess?.user?.user_metadata?.teacher_id as string) ?? null);
+      setTeacherId(sess?.user?.user_metadata?.teacher_id ?? null);
     });
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
-      setTeacherId((data.session?.user?.user_metadata?.teacher_id as string) ?? null);
+      setTeacherId(data.session?.user?.user_metadata?.teacher_id ?? null);
       setLoading(false);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const signIn: AuthContextValue["signIn"] = async (tid, password) => {
+  const signIn = async (tid, password) => {
     const { error } = await supabase.auth.signInWithPassword({
       email: fakeEmail(tid),
       password,
@@ -45,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: error?.message ?? null };
   };
 
-  const signUp: AuthContextValue["signUp"] = async (tid, password, fullName) => {
+  const signUp = async (tid, password, fullName) => {
     const { error } = await supabase.auth.signUp({
       email: fakeEmail(tid),
       password,

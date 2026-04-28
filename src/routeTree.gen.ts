@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardSyllabusRouteImport } from './routes/dashboard.syllabus'
 import { Route as DashboardSessionalRouteImport } from './routes/dashboard.sessional'
+import { Route as DashboardAttendanceRouteImport } from './routes/dashboard.attendance'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -46,11 +47,17 @@ const DashboardSessionalRoute = DashboardSessionalRouteImport.update({
   path: '/sessional',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardAttendanceRoute = DashboardAttendanceRouteImport.update({
+  id: '/attendance',
+  path: '/attendance',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/dashboard/attendance': typeof DashboardAttendanceRoute
   '/dashboard/sessional': typeof DashboardSessionalRoute
   '/dashboard/syllabus': typeof DashboardSyllabusRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/dashboard/attendance': typeof DashboardAttendanceRoute
   '/dashboard/sessional': typeof DashboardSessionalRoute
   '/dashboard/syllabus': typeof DashboardSyllabusRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/dashboard/attendance': typeof DashboardAttendanceRoute
   '/dashboard/sessional': typeof DashboardSessionalRoute
   '/dashboard/syllabus': typeof DashboardSyllabusRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -77,6 +86,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/dashboard/attendance'
     | '/dashboard/sessional'
     | '/dashboard/syllabus'
     | '/dashboard/'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/dashboard/attendance'
     | '/dashboard/sessional'
     | '/dashboard/syllabus'
     | '/dashboard'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/dashboard/attendance'
     | '/dashboard/sessional'
     | '/dashboard/syllabus'
     | '/dashboard/'
@@ -147,16 +159,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSessionalRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/attendance': {
+      id: '/dashboard/attendance'
+      path: '/attendance'
+      fullPath: '/dashboard/attendance'
+      preLoaderRoute: typeof DashboardAttendanceRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
 interface DashboardRouteChildren {
+  DashboardAttendanceRoute: typeof DashboardAttendanceRoute
   DashboardSessionalRoute: typeof DashboardSessionalRoute
   DashboardSyllabusRoute: typeof DashboardSyllabusRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardAttendanceRoute: DashboardAttendanceRoute,
   DashboardSessionalRoute: DashboardSessionalRoute,
   DashboardSyllabusRoute: DashboardSyllabusRoute,
   DashboardIndexRoute: DashboardIndexRoute,

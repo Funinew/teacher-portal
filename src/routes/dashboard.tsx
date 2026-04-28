@@ -33,6 +33,10 @@ function DashboardLayout() {
           <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card/80 px-4 backdrop-blur">
             <SidebarTrigger />
             <h1 className="text-sm font-medium text-foreground">Teacher Management Portal</h1>
+            <span className="ml-auto inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              CSE · Batch 2024
+            </span>
           </header>
           <main className="flex-1 p-6">
             <Outlet />

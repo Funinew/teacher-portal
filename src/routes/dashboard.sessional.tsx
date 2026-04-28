@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Trash2, Loader2, Save, ClipboardList, X } from "lucide-react";
+import { Plus, Trash2, Loader2, Save, ClipboardList, X, Download, BarChart3 } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, Legend } from "recharts";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -159,6 +160,60 @@ function SessionalPage() {
 
   const dirtyCount = useMemo(() => Object.keys(dirty).length, [dirty]);
 
+  const [chartStudent, setChartStudent] = useState<string>("");
+
+  const exportCsv = () => {
+    if (students.length === 0 || subjects.length === 0) {
+      toast.error("Nothing to export");
+      return;
+    }
+    const header = ["Roll No", "Name", ...subjects.flatMap((s) => [`${s.subject} (/${s.total})`, `${s.subject} %`]), "Total", "Total Max", "Overall %"];
+    const rows = students.map((st) => {
+      let got = 0;
+      let max = 0;
+      const cells = subjects.flatMap((s) => {
+        const c = marks[cellKey(st.id, s.subject)];
+        const o = c?.obtained ?? 0;
+        const t = c?.total ?? s.total;
+        got += o;
+        max += t;
+        const pct = t ? ((o / t) * 100).toFixed(1) : "0.0";
+        return [String(o), pct];
+      });
+      const overall = max ? ((got / max) * 100).toFixed(1) : "0.0";
+      return [st.roll_no, st.name, ...cells, String(got), String(max), overall];
+    });
+    const csv = [header, ...rows]
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sessional-marks-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("CSV exported");
+  };
+
+  const activeStudentId = chartStudent || students[0]?.id;
+  const chartData = useMemo(() => {
+    if (!activeStudentId) return [];
+    return subjects.map((s) => {
+      const c = marks[cellKey(activeStudentId, s.subject)];
+      const obtained = c?.obtained ?? 0;
+      const total = c?.total ?? s.total;
+      return {
+        subject: s.subject,
+        Obtained: obtained,
+        Total: total,
+        Percent: total ? Math.round((obtained / total) * 100) : 0,
+      };
+    });
+  }, [activeStudentId, subjects, marks]);
+
+  const PIE_COLORS = ["hsl(217 91% 55%)", "hsl(199 89% 60%)", "hsl(238 75% 65%)", "hsl(173 70% 45%)", "hsl(262 70% 60%)", "hsl(32 90% 55%)", "hsl(340 75% 60%)", "hsl(150 60% 45%)"];
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -168,10 +223,15 @@ function SessionalPage() {
             Manage students and record marks per subject.
           </p>
         </div>
-        <Button onClick={saveAll} disabled={saving || dirtyCount === 0}>
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          Save changes {dirtyCount > 0 && `(${dirtyCount})`}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportCsv}>
+            <Download className="mr-2 h-4 w-4" />Export CSV
+          </Button>
+          <Button onClick={saveAll} disabled={saving || dirtyCount === 0}>
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            Save changes {dirtyCount > 0 && `(${dirtyCount})`}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -291,6 +351,55 @@ function SessionalPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </Card>
+      )}
+
+      {students.length > 0 && subjects.length > 0 && (
+        <Card className="p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-primary" />
+              <h3 className="text-base font-semibold text-foreground">Student performance</h3>
+            </div>
+            <select
+              value={activeStudentId}
+              onChange={(e) => setChartStudent(e.target.value)}
+              className="rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+            >
+              {students.map((s) => (
+                <option key={s.id} value={s.id}>{s.roll_no} — {s.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="h-72">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Marks by subject</p>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="subject" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                  <Legend />
+                  <Bar dataKey="Obtained" fill="hsl(217 91% 55%)" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="Total" fill="hsl(217 91% 85%)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="h-72">
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Score distribution (%)</p>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={chartData} dataKey="Percent" nameKey="subject" outerRadius={90} label={(e: { subject: string; Percent: number }) => `${e.subject}: ${e.Percent}%`}>
+                    {chartData.map((_, i) => (
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 8 }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </Card>
       )}

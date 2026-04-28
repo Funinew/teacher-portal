@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, BookOpen, ClipboardList, LogOut, GraduationCap } from "lucide-react";
+import { LayoutDashboard, BookOpen, ClipboardList, LogOut, GraduationCap, CalendarCheck } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -18,6 +18,7 @@ const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Syllabus", url: "/dashboard/syllabus", icon: BookOpen },
   { title: "Sessional", url: "/dashboard/sessional", icon: ClipboardList },
+  { title: "Attendance", url: "/dashboard/attendance", icon: CalendarCheck },
 ];
 
 export function AppSidebar() {

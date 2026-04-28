@@ -160,6 +160,60 @@ function SessionalPage() {
 
   const dirtyCount = useMemo(() => Object.keys(dirty).length, [dirty]);
 
+  const [chartStudent, setChartStudent] = useState<string>("");
+
+  const exportCsv = () => {
+    if (students.length === 0 || subjects.length === 0) {
+      toast.error("Nothing to export");
+      return;
+    }
+    const header = ["Roll No", "Name", ...subjects.flatMap((s) => [`${s.subject} (/${s.total})`, `${s.subject} %`]), "Total", "Total Max", "Overall %"];
+    const rows = students.map((st) => {
+      let got = 0;
+      let max = 0;
+      const cells = subjects.flatMap((s) => {
+        const c = marks[cellKey(st.id, s.subject)];
+        const o = c?.obtained ?? 0;
+        const t = c?.total ?? s.total;
+        got += o;
+        max += t;
+        const pct = t ? ((o / t) * 100).toFixed(1) : "0.0";
+        return [String(o), pct];
+      });
+      const overall = max ? ((got / max) * 100).toFixed(1) : "0.0";
+      return [st.roll_no, st.name, ...cells, String(got), String(max), overall];
+    });
+    const csv = [header, ...rows]
+      .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sessional-marks-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("CSV exported");
+  };
+
+  const activeStudentId = chartStudent || students[0]?.id;
+  const chartData = useMemo(() => {
+    if (!activeStudentId) return [];
+    return subjects.map((s) => {
+      const c = marks[cellKey(activeStudentId, s.subject)];
+      const obtained = c?.obtained ?? 0;
+      const total = c?.total ?? s.total;
+      return {
+        subject: s.subject,
+        Obtained: obtained,
+        Total: total,
+        Percent: total ? Math.round((obtained / total) * 100) : 0,
+      };
+    });
+  }, [activeStudentId, subjects, marks]);
+
+  const PIE_COLORS = ["hsl(217 91% 55%)", "hsl(199 89% 60%)", "hsl(238 75% 65%)", "hsl(173 70% 45%)", "hsl(262 70% 60%)", "hsl(32 90% 55%)", "hsl(340 75% 60%)", "hsl(150 60% 45%)"];
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -169,10 +223,15 @@ function SessionalPage() {
             Manage students and record marks per subject.
           </p>
         </div>
-        <Button onClick={saveAll} disabled={saving || dirtyCount === 0}>
-          {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          Save changes {dirtyCount > 0 && `(${dirtyCount})`}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={exportCsv}>
+            <Download className="mr-2 h-4 w-4" />Export CSV
+          </Button>
+          <Button onClick={saveAll} disabled={saving || dirtyCount === 0}>
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+            Save changes {dirtyCount > 0 && `(${dirtyCount})`}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

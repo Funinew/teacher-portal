@@ -38,7 +38,7 @@ function DashboardHome() {
   useEffect(() => {
     if (!user) return;
     (async () => {
-      const [t, s, m, studs, mks, atts] = await Promise.all([
+      const [t, s, m, studsRes, mksRes, attsRes] = await Promise.all([
         supabase.from("topics").select("*", { count: "exact", head: true }),
         supabase.from("students").select("*", { count: "exact", head: true }),
         supabase.from("marks").select("*", { count: "exact", head: true }),
@@ -47,24 +47,27 @@ function DashboardHome() {
         supabase.from("attendance").select("status"),
       ]);
       setStats({ topics: t.count ?? 0, students: s.count ?? 0, marks: m.count ?? 0 });
+      const studs = studsRes.data ?? [];
+      const mks = mksRes.data ?? [];
+      const atts = attsRes.data ?? [];
 
       const totals: Record<string, { got: number; max: number }> = {};
-      (mks ?? []).forEach((r) => {
+      mks.forEach((r) => {
         if (!totals[r.student_id]) totals[r.student_id] = { got: 0, max: 0 };
         totals[r.student_id].got += Number(r.marks_obtained);
         totals[r.student_id].max += Number(r.total_marks);
       });
       setPerStudent(
-        (studs ?? []).map((st) => {
+        studs.map((st) => {
           const t = totals[st.id];
           const pct = t && t.max ? Math.round((t.got / t.max) * 100) : 0;
           return { name: st.roll_no, Percent: pct };
         }),
       );
 
-      const present = (atts ?? []).filter((a) => a.status === "present").length;
-      const absent = (atts ?? []).filter((a) => a.status === "absent").length;
-      const late = (atts ?? []).filter((a) => a.status === "late").length;
+      const present = atts.filter((a) => a.status === "present").length;
+      const absent = atts.filter((a) => a.status === "absent").length;
+      const late = atts.filter((a) => a.status === "late").length;
       setAttendancePie([
         { name: "Present", value: present, color: "hsl(150 60% 45%)" },
         { name: "Absent", value: absent, color: "hsl(0 75% 55%)" },

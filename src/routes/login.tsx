@@ -28,8 +28,8 @@ function LoginPage() {
     if (!loading && session) navigate({ to: "/dashboard" });
   }, [session, loading, navigate]);
 
-  const [signinId, setSigninId] = useState("TCH001");
-  const [signinPw, setSigninPw] = useState("teacher123");
+  const [signinId, setSigninId] = useState("");
+  const [signinPw, setSigninPw] = useState("");
 
   const [signupId, setSignupId] = useState("");
   const [signupName, setSignupName] = useState("");
@@ -104,9 +104,6 @@ function LoginPage() {
                   {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Sign in
                 </Button>
-                <p className="text-center text-xs text-muted-foreground">
-                  Demo: <strong>TCH001</strong> / <strong>teacher123</strong>
-                </p>
               </form>
             </TabsContent>
 
